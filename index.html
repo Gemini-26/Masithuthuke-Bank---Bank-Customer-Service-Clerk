@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masithuthuke Bank — Practical Assessment</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- REGISTRATION MODAL -->
+  <div id="registration-overlay" class="overlay-bg">
+    <div class="reg-modal">
+      <div class="reg-header">
+        <div class="bank-logo-reg">
+          <span class="green">Masithuthuke</span> Bank
+        </div>
+        <div class="reg-subtitle">Bank Customer Service Clerk</div>
+        <div class="reg-title">EISA Practical Assessment</div>
+        <div class="reg-qualification">SAQA 110240 — v1</div>
+      </div>
+      <div class="reg-body">
+        <p class="reg-instruction">Please enter your details before starting the assessment. The 15-minute timer will begin when you click <strong>Start Assessment</strong>.</p>
+        <div class="form-group">
+          <label for="learner-name">Full Name</label>
+          <input type="text" id="learner-name" placeholder="e.g. Thabo Sithole" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="learner-id">ID Number</label>
+          <input type="text" id="learner-id" placeholder="13-digit SA ID number" maxlength="13" autocomplete="off" />
+        </div>
+        <div id="reg-error" class="reg-error"></div>
+        <button id="start-btn" onclick="startAssessment()">Start Assessment</button>
+      </div>
+      <div class="reg-footer">
+        <span>18 Learner Assessment</span>
+        <span>Assessor: Bank SETA EISA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS OVERLAY -->
+  <div id="results-overlay" class="overlay-bg hidden">
+    <div class="results-modal">
+      <div class="results-header">
+        <div class="bank-logo-reg" style="color:#fff">
+          <span class="green">Masithuthuke</span> Bank
+        </div>
+        <div class="results-subtitle">Practical Assessment Results</div>
+        <div class="results-subtitle" id="results-learner-name" style="font-size:18px;margin-top:4px;"></div>
+        <div class="results-subtitle" id="results-learner-id" style="font-size:13px;opacity:0.7;"></div>
+      </div>
+      <div class="results-body">
+        <div class="score-circle-wrap">
+          <svg class="score-circle-svg" viewBox="0 0 120 120">
+            <circle class="score-track" cx="60" cy="60" r="52" />
+            <circle class="score-ring" id="score-ring" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="score-circle-text">
+            <span id="score-pct">0%</span>
+            <small id="score-verdict"></small>
+          </div>
+        </div>
+        <div class="score-meta">
+          <div class="meta-row"><span>Steps completed</span><strong id="meta-done">0 / 0</strong></div>
+          <div class="meta-row"><span>Time used</span><strong id="meta-time">—</strong></div>
+          <div class="meta-row"><span>Date</span><strong id="meta-date">—</strong></div>
+          <div class="meta-row"><span>Pass mark</span><strong>70%</strong></div>
+        </div>
+
+        <div class="results-breakdown-title">Scenario breakdown</div>
+        <div id="breakdown-table"></div>
+
+        <div class="results-actions">
+          <button class="btn-print" onclick="window.print()">Print results</button>
+          <button class="btn-save" id="firebase-save-btn" onclick="saveToFirebase()">Save to database</button>
+          <button class="btn-new" onclick="resetAssessment()">New learner</button>
+        </div>
+
+        <div id="firebase-status" class="firebase-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app hidden">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="bank-logo">
+          <span class="green">Masithuthuke</span> Bank
+        </div>
+        <div class="bank-meta">
+          <span class="bank-sub">Teller Workstation — Training Mode</span>
+          <span class="assessment-label">BANK CUSTOMER SERVICE CLERK · EISA PRACTICAL</span>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <div class="timer-wrap" id="timer-wrap">
+          <span class="timer-label">Time remaining</span>
+          <span class="timer-display" id="timer-display">15:00</span>
+          <div class="timer-bar-track"><div class="timer-bar-fill" id="timer-bar"></div></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="teller-info">
+          <span class="teller-name" id="topbar-name">Learner</span>
+          <span class="teller-id" id="topbar-id">ID: —</span>
+        </div>
+        <button class="complete-btn" onclick="completeAssessment()">Practical completed</button>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="main">
+
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="sidebar-progress-wrap">
+          <div class="sidebar-progress-label">Overall progress</div>
+          <div class="sidebar-pbar-track"><div class="sidebar-pbar-fill" id="sidebar-pbar"></div></div>
+          <div class="sidebar-pbar-text" id="sidebar-pbar-text">0%</div>
+        </div>
+        <div class="task-header">Task 1 — Bank Services</div>
+        <button class="scenario-btn active" onclick="loadScenario(0)" id="btn-0">
+          <span class="s-num" id="snum-0">1.1</span>Contractual capacity
+        </button>
+        <button class="scenario-btn" onclick="loadScenario(1)" id="btn-1">
+          <span class="s-num" id="snum-1">1.2</span>Debit order dispute
+        </button>
+        <button class="scenario-btn" onclick="loadScenario(2)" id="btn-2">
+          <span class="s-num" id="snum-2">1.3</span>Products &amp; benefits
+        </button>
+        <button class="scenario-btn" onclick="loadScenario(3)" id="btn-3">
+          <span class="s-num" id="snum-3">1.4</span>Document capture
+        </button>
+        <button class="scenario-btn" onclick="loadScenario(4)" id="btn-4">
+          <span class="s-num" id="snum-4">1.5</span>Risk management
+        </button>
+        <div class="divider"></div>
+        <div class="task-header">Task 2 — Customer Interaction</div>
+        <button class="scenario-btn" onclick="loadScenario(5)" id="btn-5">
+          <span class="s-num" id="snum-5">2.1</span>Listening skills
+        </button>
+        <button class="scenario-btn" onclick="loadScenario(6)" id="btn-6">
+          <span class="s-num" id="snum-6">2.2</span>Diffuse tension
+        </button>
+        <button class="scenario-btn" onclick="loadScenario(7)" id="btn-7">
+          <span class="s-num" id="snum-7">2.3</span>Communication skills
+        </button>
+        <button class="scenario-btn" onclick="loadScenario(8)" id="btn-8">
+          <span class="s-num" id="snum-8">2.4</span>Questioning skills
+        </button>
+        <button class="scenario-btn" onclick="loadScenario(9)" id="btn-9">
+          <span class="s-num" id="snum-9">2.5</span>Escalation
+        </button>
+      </div>
+
+      <!-- WORKSPACE -->
+      <div class="workspace">
+        <div class="ws-header">
+          <div>
+            <div class="scenario-title" id="ws-title"></div>
+            <div class="scenario-desc" id="ws-desc"></div>
+          </div>
+          <div id="ws-badge"></div>
+        </div>
+        <div class="panels">
+          <div class="left-panel" id="left-panel"></div>
+          <div class="right-panel">
+            <div class="checklist-title">Assessment checklist</div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="score-text" id="score-text">0 / 0 steps</div>
+            <div id="checklist"></div>
+            <div class="section-div"></div>
+            <div class="checklist-title">Simulate actions</div>
+            <div id="actions"></div>
+            <div id="status-msg" class="status-msg"></div>
+            <div class="tips-box" id="tips-box"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
